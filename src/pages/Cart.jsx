@@ -2,191 +2,206 @@ import {
   useSelector,
   useDispatch,
 } from "react-redux";
+import { HiOutlinePlusSmall, HiMinusSmall } from "react-icons/hi2";
+import { FaTrashAlt } from "react-icons/fa";
 
 import {
   increaseQuantity,
   decreaseQuantity,
   removeFromCart,
+  clearCart
 } from "../redux/cartSlice";
+import { toast } from "react-toastify";
 
-export default function Cart() {
-
+ const Cart = ({ showCart, setShowCart }) => {
+if (!showCart) return null;
   const dispatch = useDispatch();
 
   const cart = useSelector(
     (state) => state.cart.items
   );
-
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
+   const cartStore = useSelector(
+    (state) => state.cart.items
   );
 
+const totalPrice = cartStore.reduce(
+        (acc, item) => acc + item.price * item.quantity,
+        0
+    );
+const shipping = totalPrice > 100 ? 0 : 10;
+const total = totalPrice + shipping;
+const trashHandler = (id) => {
+        dispatch(removeFromCart(id));
+        toast.error("Item removed from cart");
+    };
   return (
-    <div className="container py-5">
+   <>
+            <div
+                onClick={() => setShowCart(false)}
+                style={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    background: "rgba(0,0,0,0.4)",
+                    zIndex: 9998
+                }}
+            />
 
-      <h2 className="fw-bold mb-4">
-        Shopping Cart
-      </h2>
-
-      {cart.length === 0 ? (
-
-        <div className="alert alert-info">
-          Your cart is empty.
-        </div>
-
-      ) : (
-
-        <>
-
-          <table className="table table-bordered align-middle">
-
-            <thead className="table-dark">
-
-              <tr>
-
-                <th>Product</th>
-
-                <th>Price</th>
-
-                <th>Quantity</th>
-
-                <th>Total</th>
-
-                <th>Action</th>
-
-              </tr>
-
-            </thead>
-
-            <tbody>
-
-              {cart.map((item) => (
-
-                <tr key={item.id}>
-
-                  <td>
+            <div
+                className="cart-sidebar"
+                style={{
+                    position: "fixed",
+                    right: 0,
+                    top: 0,
+                    width: "450px",
+                    height: "100vh",
+                    background: "white",
+                    zIndex: 9999,
+                    overflowY: "auto",
+                    display: "flex",
+                    flexDirection: "column"
+                }}
+            >
+                {/* Header */}
+                <div className="d-flex justify-content-between align-items-center p-3 border-bottom">
+                    <h3 className="m-0">Shopping Cart</h3>
 
                     <div className="d-flex align-items-center gap-3">
+                        <p className="m-0">
+                            {cartStore.reduce(
+                                (total, item) => total + item.quantity,
+                                0
+                            )} items
+                        </p>
 
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        width="70"
-                        height="70"
-                        style={{ objectFit: "contain" }}
-                      />
+                        <button
+                            className="btn-close"
+                            onClick={() => {
+                                setShowCart(false);
+                
+                            }}
+                        />
+                    </div>
+                </div>
 
-                      <div>
+                {/* Cart Items */}
+                <div className="flex-grow-1">
+                    {cartStore.length > 0 ? (
+                        cartStore.map((cart, i) => (
+                            <div className="border-bottom py-3 px-3" key={i}>
+                                <div className="d-flex justify-content-between align-items-center">
 
-                        <h6 className="mb-0">
-                          {item.title}
-                        </h6>
+                                    <div className="d-flex align-items-center gap-3">
+                                        <img
+                                            src={cart.image}
+                                            alt={cart.name}
+                                            style={{
+                                                width: "70px",
+                                                height: "70px",
+                                                objectFit: "cover",
+                                                borderRadius: "8px"
+                                            }}
+                                        />
 
-                        <small className="text-muted">
-                          {item.category}
-                        </small>
+                                        <div>
+                                            <h6 className="fw-bold mb-1">
+                                                {cart.title}
+                                            </h6>
 
-                      </div>
+                                            <small className="text-muted">
+                                                ${cart.price} each
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div className="text-end">
+
+                                        <div className="d-flex align-items-center gap-2 justify-content-end mb-2">
+                                            <HiMinusSmall
+                                                className="fs-4"
+                                                style={{ cursor: "pointer" }}
+                                                onClick={() => dispatch(decreaseQuantity(cart.id))}
+                                            />
+
+                                            <span className="fw-bold">
+                                                {cart.quantity}
+                                            </span>
+
+                                            <HiOutlinePlusSmall
+                                                className="fs-4"
+                                                style={{ cursor: "pointer" }}
+                                                onClick={() => dispatch(increaseQuantity(cart.id))}
+                                            />
+                                        </div>
+
+                                        <h6 className="fw-bold mb-2">
+                                            ${(cart.price * cart.quantity).toFixed(2)}
+                                        </h6>
+
+                                        <FaTrashAlt
+                                            className="text-danger fs-5"
+                                            style={{ cursor: "pointer" }}
+                                            onClick={() => trashHandler(cart.id)}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    ) : (
+                        <div className="text-center mt-5">
+                            <h5>Your cart is empty</h5>
+                        </div>
+                    )}
+                </div>
+
+                {/* Footer */}
+                {cartStore.length > 0 && (
+                    <div className="border-top p-3">
+
+                        <div className="d-flex justify-content-between">
+                            <p className="text-muted">Subtotal</p>
+                            <h6>${totalPrice.toFixed(2)}</h6>
+                        </div>
+
+                        <div className="d-flex justify-content-between">
+                            <p className="text-muted">Estimated shipping</p>
+                            <h6>${shipping.toFixed(2)}</h6>
+                        </div>
+
+                        <div className="d-flex justify-content-between fs-5">
+                            <h6>Total</h6>
+                            <h4>${total.toFixed(2)}</h4>
+                        </div>
+
+                        <div className="d-grid gap-2 mt-3">
+                            <button
+                                className="btn btn-outline-danger"
+                                onClick={() => {
+                                    dispatch(clearCart());
+                                    toast.error("Cart cleared");
+                                }}
+                            >
+                                Clear Cart
+                            </button>
+
+                            <button
+                                className="btn btn-outline-success"
+                            
+                            >
+                                Place Order
+                            </button>
+
+                            <button className="btn btn-dark text-white">
+                                Checkout
+                            </button>
+                        </div>
 
                     </div>
-
-                  </td>
-
-                  <td>
-
-                    ${item.price}
-
-                  </td>
-
-                  <td>
-
-                    <div className="btn-group">
-
-                      <button
-                        className="btn btn-outline-dark"
-                        onClick={() =>
-                          dispatch(
-                            decreaseQuantity(item.id)
-                          )
-                        }
-                      >
-                        -
-                      </button>
-
-                      <button
-                        className="btn btn-light"
-                      >
-                        {item.quantity}
-                      </button>
-
-                      <button
-                        className="btn btn-outline-dark"
-                        onClick={() =>
-                          dispatch(
-                            increaseQuantity(item.id)
-                          )
-                        }
-                      >
-                        +
-                      </button>
-
-                    </div>
-
-                  </td>
-
-                  <td>
-
-                    $
-                    {(item.price * item.quantity).toFixed(2)}
-
-                  </td>
-
-                  <td>
-
-                    <button
-                      className="btn btn-danger btn-sm"
-                      onClick={() =>
-                        dispatch(
-                          removeFromCart(item.id)
-                        )
-                      }
-                    >
-                      Remove
-                    </button>
-
-                  </td>
-
-                </tr>
-
-              ))}
-
-            </tbody>
-
-          </table>
-
-          <div className="text-end">
-
-            <h3>
-
-              Grand Total : $
-
-              {total.toFixed(2)}
-
-            </h3>
-
-            <button
-              className="btn btn-success btn-lg mt-3"
-            >
-              Checkout
-            </button>
-
-          </div>
-
+                )}
+            </div>
         </>
-
-      )}
-
-    </div>
   );
 }
+export default Cart

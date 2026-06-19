@@ -1,13 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = {
-  items: [],
-};
+
 
 const cartSlice = createSlice({
   name: "cart",
 
-  initialState,
+  initialState: {
+    items: [],
+  },
 
   reducers: {
     addToCart(state, action) {
@@ -56,6 +56,9 @@ const cartSlice = createSlice({
         (item) => item.id !== action.payload
       );
     },
+    clearCart(state){
+            state.items = [];
+        },
   },
 });
 
@@ -64,6 +67,7 @@ export const {
   increaseQuantity,
   decreaseQuantity,
   removeFromCart,
+  clearCart
 } = cartSlice.actions;
 
 export default cartSlice.reducer;

@@ -1,8 +1,17 @@
 import { NavLink } from "react-router-dom";
 import { BsCart3, BsSearch } from "react-icons/bs";
 import { useSelector } from "react-redux";
-export default function Navbar() {
+import { useState } from "react";
+
+export default function Navbar({ setShowCart }) {
   const cartItems = useSelector((state) => state.cart.items);
+
+  const totalItems = cartItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
+  const [showSearch, setShowSearch] = useState(false);
 
   return (
     <nav className="navbar navbar-expand-lg bg-white border-bottom py-3">
@@ -17,7 +26,7 @@ export default function Navbar() {
           NovaCart
         </NavLink>
 
-        {/* Mobile Button */}
+        {/* Mobile Menu */}
         <button
           className="navbar-toggler"
           type="button"
@@ -27,13 +36,16 @@ export default function Navbar() {
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        <div className="collapse navbar-collapse" id="navbarNav">
+        <div
+          className="collapse navbar-collapse"
+          id="navbarNav"
+        >
 
           {/* Left Menu */}
           <ul className="navbar-nav ms-4">
 
             <li className="nav-item">
-              <NavLink className="nav-link" to="/shop">
+              <NavLink className="nav-link" to="/">
                 Shop
               </NavLink>
             </li>
@@ -50,19 +62,34 @@ export default function Navbar() {
           <div className="ms-auto d-flex align-items-center gap-2">
 
             {/* Search */}
-            <button
-              className="btn btn-outline-secondary"
-              style={{ width: "45px" }}
-            >
-              <BsSearch />
-            </button>
+            <div className="d-flex align-items-center">
+
+              {showSearch && (
+                <input
+                  type="text"
+                  className="form-control me-2"
+                  placeholder="Search products..."
+                  style={{ width: "220px" }}
+                />
+              )}
+
+              <button
+                className="btn btn-outline-secondary"
+                onClick={() =>
+                  setShowSearch(!showSearch)
+                }
+              >
+                <BsSearch />
+              </button>
+
+            </div>
 
             {/* Categories */}
             <select
               className="form-select"
               style={{ width: "220px" }}
             >
-              <option>All categories</option>
+              <option>All Categories</option>
               <option>Beauty</option>
               <option>Electronics</option>
               <option>Fashion</option>
@@ -71,6 +98,7 @@ export default function Navbar() {
               <option>Sports</option>
             </select>
 
+            {/* Login */}
             <NavLink
               to="/login"
               className="btn btn-outline-dark"
@@ -78,6 +106,7 @@ export default function Navbar() {
               Login
             </NavLink>
 
+            {/* Register */}
             <NavLink
               to="/register"
               className="btn btn-dark"
@@ -85,19 +114,22 @@ export default function Navbar() {
               Register
             </NavLink>
 
-            <NavLink
-              to="/cart"
+            {/* Cart */}
+            <button
+              type="button"
               className="btn btn-dark position-relative"
+              onClick={() => setShowCart(true)}
             >
-              <BsCart3 />
+              <BsCart3 size={20} />
 
-              <span
-                className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-              >
-                {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
-              </span>
-
-            </NavLink>
+              {totalItems > 0 && (
+                <span
+                  className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                >
+                  {totalItems}
+                </span>
+              )}
+            </button>
 
           </div>
 

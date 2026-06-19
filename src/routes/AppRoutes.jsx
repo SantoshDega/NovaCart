@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {Routes, Route } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import ProductDetails from "../pages/ProductDetails";
@@ -10,17 +10,17 @@ import Cart from "../pages/Cart";
 
 export default function AppRoutes() {
   return (
-    <BrowserRouter>
-      <Navbar />
+    <div>
+      
 
       <Routes>
         <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
+        <Route path="/" element={<Shop />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/cart" element={<Cart />} />
       </Routes>
-    </BrowserRouter>
+  </div>
   );
 }

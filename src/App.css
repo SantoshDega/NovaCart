@@ -1,0 +1,13 @@
+.card {
+  overflow: hidden;
+}
+
+.cart-sidebar {
+  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.2);
+  width: 450px;
+}
+.cart-footer {
+  position: sticky;
+  bottom: 0;
+  background: white;
+}
